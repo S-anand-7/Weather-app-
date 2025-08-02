@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weather Nexus - Beautiful Weather App</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated background particles */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .particle {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(180deg); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      padding: 40px;
+      width: 100%;
+      max-width: 500px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+    }
+
+    h1 {
+      color: white;
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      background: linear-gradient(45deg, #fff, #e0e7ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 1.1rem;
+      margin-bottom: 30px;
+      font-weight: 300;
+    }
+
+    .search-container {
+      position: relative;
+      margin-bottom: 30px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 16px 50px 16px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 50px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #333;
+      outline: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .search-input:focus {
+      transform: scale(1.02);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .search-input::placeholder {
+      color: #999;
+    }
+
+    .search-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 50%;
+      background: linear-gradient(45deg, #667eea, #764ba2);
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .search-btn:hover {
+      transform: translateY(-50%) scale(1.1);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .search-btn:active {
+      transform: translateY(-50%) scale(0.95);
+    }
+
+    .weather-display {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 30px;
+      margin-top: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .weather-content {
+      color: white;
+      text-align: center;
+      width: 100%;
+    }
+
+    .weather-loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top: 3px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .weather-info {
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      text-align: left;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 20px;
+      border-radius: 12px;
+      border-left: 4px solid #00ffcc;
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .placeholder-text {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 16px;
+      font-weight: 300;
+    }
+
+    .format-buttons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .format-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .format-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .format-btn.active {
+      background: linear-gradient(45deg, #00ffcc, #00d4aa);
+      color: #000;
+      font-weight: 600;
+    }
+
+    .quick-cities {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .city-chip {
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      color: white;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .city-chip:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .error-message {
+      color: #ff6b6b;
+      background: rgba(255, 107, 107, 0.1);
+      padding: 15px;
+      border-radius: 10px;
+      border-left: 4px solid #ff6b6b;
+      font-size: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 15px;
+      }
+      
+      .glass-card {
+        padding: 25px;
+        margin: 10px;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .format-buttons {
+        gap: 5px;
+      }
+      
+      .format-btn {
+        padding: 6px 12px;
+        font-size: 11px;
+      }
+    }
+
+    /* Geolocation button */
+    .location-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 15px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .location-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" id="particles"></div>
+  
+  <div class="container">
+    <div class="glass-card">
+      <h1>🌤️ Weather Nexus</h1>
+      <p class="subtitle">Beautiful weather forecasts powered by wttr.in</p>
+      
+      <div class="format-buttons">
+        <button class="format-btn active" data-format="4">📊 Detailed</button>
+        <button class="format-btn" data-format="3">📱 Compact</button>
+        <button class="format-btn" data-format="2">🌡️ Full Report</button>
+        <button class="format-btn" data-format="1">📈 Minimal</button>
+      </div>
+      
+      <div class="search-container">
+        <input 
+          type="text" 
+          id="cityInput" 
+          class="search-input"
+          placeholder="Enter city name or coordinates..." 
+          autocomplete="off"
+        />
+        <button class="search-btn" onclick="getWeather()">🔍</button>
+      </div>
+      
+      <button class="location-btn" onclick="getCurrentLocation()">
+        📍 Use My Location
+      </button>
+      
+      <div class="quick-cities">
+        <span class="city-chip" onclick="quickSearch('London')">London</span>
+        <span class="city-chip" onclick="quickSearch('Tokyo')">Tokyo</span>
+        <span class="city-chip" onclick="quickSearch('New York')">New York</span>
+        <span class="city-chip" onclick="quickSearch('Paris')">Paris</span>
+        <span class="city-chip" onclick="quickSearch('Sydney')">Sydney</span>
+      </div>
+      
+      <div class="weather-display" id="weatherDisplay">
+        <div class="weather-content">
+          <div class="placeholder-text">
+            🌍 Enter a city name to get started<br>
+            <small>Try "London", "Tokyo", or coordinates like "40.7128,-74.0060"</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentFormat = '4';
+    
+    // Create animated particles
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      const particleCount = 50;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.width = Math.random() * 4 + 2 + 'px';
+        particle.style.height = particle.style.width;
+        particle.style.animationDelay = Math.random() * 6 + 's';
+        particle.style.animationDuration = (Math.random() * 3 + 3) + 's';
+        particlesContainer.appendChild(particle);
+      }
+    }
+    
+    // Format button handling
+    document.querySelectorAll('.format-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+        currentFormat = this.dataset.format;
+      });
+    });
+    
+    // Enter key support
+    document.getElementById('cityInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        getWeather();
+      }
+    });
+    
+    function showLoading() {
+      const display = document.getElementById('weatherDisplay');
+      display.innerHTML = `
+        <div class="weather-content">
+          <div class="weather-loading">
+            <div class="loading-spinner"></div>
+            <div>Fetching weather data...</div>
+          </div>
+        </div>
+      `;
+    }
+    
+    function showError(message) {
+      const display = document.getElementById('weatherDisplay');
+      display.innerHTML = `
+        <div class="weather-content">
+          <div class="error-message">
+            ❌ ${message}
+          </div>
+        </div>
+      `;
+    }
+    
+    function showWeather(data, city) {
+      const display = document.getElementById('weatherDisplay');
+      display.innerHTML = `
+        <div class="weather-content">
+          <h3 style="color: #00ffcc; margin-bottom: 15px;">📍 ${city}</h3>
+          <div class="weather-info">${data}</div>
+        </div>
+      `;
+    }
+    
+    async function getWeather() {
+      const city = document.getElementById("cityInput").value.trim();
+      if (!city) {
+        showError("Please enter a city name or coordinates.");
+        return;
+      }
+
+      showLoading();
+      
+      // Add some realistic delay for better UX
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      const url = `https://wttr.in/${encodeURIComponent(city)}?format=${currentFormat}`;
+      
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        const text = await response.text();
+        
+        if (text.includes('Unknown location') || text.includes('ERROR')) {
+          showError("Location not found. Please check the city name and try again.");
+          return;
+        }
+        
+        showWeather(text, city);
+        
+      } catch (error) {
+        console.error('Weather fetch error:', error);
+        showError("Unable to fetch weather data. Please check your connection and try again.");
+      }
+    }
+    
+    function quickSearch(city) {
+      document.getElementById('cityInput').value = city;
+      getWeather();
+    }
+    
+    function getCurrentLocation() {
+      if (!navigator.geolocation) {
+        showError("Geolocation is not supported by this browser.");
+        return;
+      }
+      
+      showLoading();
+      
+      navigator.geolocation.getCurrentPosition(
+        async function(position) {
+          const lat = position.coords.latitude.toFixed(4);
+          const lon = position.coords.longitude.toFixed(4);
+          const coords = `${lat},${lon}`;
+          
+          document.getElementById('cityInput').value = coords;
+          
+          const url = `https://wttr.in/${coords}?format=${currentFormat}`;
+          
+          try {
+            const response = await fetch(url);
+            const text = await response.text();
+            showWeather(text, `📍 Your Location (${coords})`);
+          } catch (error) {
+            showError("Failed to fetch weather for your location.");
+          }
+        },
+        function(error) {
+          let message = "Unable to get your location. ";
+          switch(error.code) {
+            case error.PERMISSION_DENIED:
+              message += "Location access denied.";
+              break;
+            case error.POSITION_UNAVAILABLE:
+              message += "Location information unavailable.";
+              break;
+            case error.TIMEOUT:
+              message += "Location request timed out.";
+              break;
+          }
+          showError(message);
+        },
+        {
+          timeout: 10000,
+          maximumAge: 300000 // 5 minutes
+        }
+      );
+    }
+    
+    // Initialize particles on load
+    window.addEventListener('load', createParticles);
+    
+    // Add some dynamic effects
+    document.addEventListener('mousemove', function(e) {
+      const cards = document.querySelectorAll('.glass-card');
+      cards.forEach(card => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        
+        if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+          const rotateX = (y - centerY) / 20;
+          const rotateY = (centerX - x) / 20;
+          
+          card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(10px)`;
+        } else {
+          card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+        }
+      });
+    });
+
+    // Reset card transform when mouse leaves
+    document.addEventListener('mouseleave', function() {
+      const cards = document.querySelectorAll('.glass-card');
+      cards.forEach(card => {
+        card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+      });
+    });
+  </script>
+</body>
+</html>
